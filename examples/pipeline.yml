@@ -1,0 +1,39 @@
+# .fabriek/pipeline.yml: copy into your repo's default branch to enable fabriek.
+# Every value is checked against the org policy (config/org-policy.yaml in the fabriek repo);
+# a value beyond an org cap is rejected with an explanation, never silently changed.
+#
+# fabriek v0.1 runs the `review` stage. The plan / assess / approve / implement stages are
+# validated now so you can declare them, and start running as later phases ship.
+version: 1
+
+triggers:
+  review:
+    # Automatic triggers; `/fabriek review` on a PR always works when the stage is enabled.
+    on: [pull_request.opened, pull_request.ready_for_review]
+  plan:
+    label: "fabriek:plan"
+
+stages:
+  review:
+    budget_usd: 5                    # hard cap per review session (list price)
+    min_severity_to_comment: medium  # low | medium | high | critical
+    test_command: "make test"        # optional: the reviewer may run it to confirm findings
+    instructions: |
+      We care most about API backwards compatibility and SQL migrations being reversible.
+  plan:
+    budget_usd: 5
+    instructions: "Follow the conventions in docs/adr."
+  assess:
+    budget_usd: 3
+    max_revisions: 2
+    gate: auto
+  approve:
+    gate: human
+    approvers: ["@your-org/team-leads"]
+  implement:
+    budget_usd: 25
+    autonomy: draft_pr               # patch | branch | draft_pr (capped by the org)
+    test_command: "make test"
+
+model_overrides:
+  reviewer: { effort: high }

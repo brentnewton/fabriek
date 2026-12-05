@@ -1,0 +1,34 @@
+{
+  "name": "fabriek",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sandboxed SDLC agents (plan, assess, implement, review) for every team, on Claude Managed Agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/main.js",
+    "test": "vitest run",
+    "migrate": "node dist/src/store/migrate.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@octokit/app": "^16.1.5",
+    "@octokit/rest": "^22.0.1",
+    "@octokit/webhooks": "^14.3.0",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,27 @@
+# Org-wide caps and allowlists. Team pipeline files (.fabriek/pipeline.yml) are
+# validated against this file; any value beyond a cap is rejected, not silently raised.
+version: 1
+
+defaults:
+  model: claude-opus-5-5
+  effort:
+    planner: high
+    plan_assessor: high
+    implementer: xhigh
+    reviewer: high
+
+limits:
+  # Hard dollar caps per stage run (Managed Agents session budget, list price).
+  max_budget_usd:   { plan: 10, assess: 5, implement: 50, review: 10 }
+  default_budget_usd: { plan: 5, assess: 3, implement: 25, review: 5 }
+  max_autonomy: draft_pr        # patch < branch < draft_pr
+  max_revisions: 3
+
+allowlists:
+  models: [claude-opus-5-5, claude-sonnet-5-5]
+  efforts: [low, medium, high, xhigh]
+  extra_hosts: []               # hosts teams may add to the sandbox egress allowlist
+
+security:
+  allow_fork_prs: false         # never run agents on PRs from forks unless set
+  min_trigger_permission: write # who may trigger agents: write | maintain | admin

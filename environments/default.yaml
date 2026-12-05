@@ -1,0 +1,10 @@
+# Sandbox for every fabriek session. Deny-by-default egress; package registries allowed
+# so agents can install deps and run tests. Git traffic to mounted repos goes through the
+# Managed Agents git proxy, which injects the per-session token outside the sandbox.
+name: fabriek-default
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts: []

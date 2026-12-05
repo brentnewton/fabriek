@@ -1,0 +1,41 @@
+# Syncs agents/ and environments/ to Managed Agents with `ant apply`.
+# PRs get a dry-run plan; a merge to main is the approval to apply.
+name: agents
+on:
+  pull_request:
+    paths: ["agents/**", "environments/**", "claude-lock.json"]
+  push:
+    branches: [main]
+    paths: ["agents/**", "environments/**"]
+permissions:
+  contents: write
+jobs:
+  plan-or-apply:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ant CLI
+        env:
+          ANT_VERSION: "1.42.0" # pin a release from github.com/anthropics/anthropic-cli/releases (>= 1.30 for ant apply)
+        run: |
+          curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin ant
+          ant --version
+      - name: Plan
+        if: github.event_name == 'pull_request'
+        run: ant apply --dry-run -v agents environments
+      - name: Apply
+        if: github.event_name == 'push'
+        run: ant apply --yes agents environments
+      - name: Commit lock file
+        if: github.event_name == 'push'
+        run: |
+          if ! git diff --quiet -- claude-lock.json || [ -n "$(git ls-files --others -- claude-lock.json)" ]; then
+            git config user.name "fabriek-bot"
+            git config user.email "fabriek-bot@users.noreply.github.com"
+            git add claude-lock.json
+            git commit -m "chore: update claude-lock.json"
+            git push
+          fi
